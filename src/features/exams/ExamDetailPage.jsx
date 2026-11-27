@@ -5,6 +5,7 @@ import { db } from '../../lib/firebase';
 import { getExamStatus } from './lib/examStatus';
 import { ArrowLeft, Pencil, Users, Clock, Hash, Calendar } from 'lucide-react';
 import Eyebrow from '../../components/ui/Eyebrow';
+import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import StatusBadge from './components/StatusBadge';
 import MetaItem from './components/MetaItem';
 import QuestionReadout from './components/QuestionReadout';
@@ -15,6 +16,7 @@ export default function ExamDetailPage() {
   const navigate = useNavigate();
   const [exam, setExam] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [editWarningOpen, setEditWarningOpen] = useState(false);
 
   useEffect(() => {
     getDoc(doc(db, 'exams', id)).then((snap) => {
@@ -31,8 +33,15 @@ export default function ExamDetailPage() {
   }
 
   const status = getExamStatus(exam);
-  const canEdit = status.label !== 'ACTIVE';
   const questionCount = exam.questions?.length || 0;
+
+  function handleEdit() {
+    if (status.label === 'ACTIVE') {
+      setEditWarningOpen(true);
+      return;
+    }
+    navigate(`/exams/${id}/edit`);
+  }
 
   return (
     <div className={styles.page}>
@@ -51,12 +60,10 @@ export default function ExamDetailPage() {
       {exam.description && <p className={styles.description}>{exam.description}</p>}
 
       <div className={styles.actions}>
-        {canEdit && (
-          <button onClick={() => navigate(`/exams/${id}/edit`)} className={styles.editBtn}>
-            <Pencil size={14} />
-            Edit Exam
-          </button>
-        )}
+        <button onClick={handleEdit} className={styles.editBtn}>
+          <Pencil size={14} />
+          Edit Exam
+        </button>
         <button onClick={() => navigate(`/exams/${id}/results`)} className={styles.resultsBtn}>
           <Users size={14} />
           View Results
@@ -84,6 +91,18 @@ export default function ExamDetailPage() {
           <QuestionReadout key={q.id || idx} question={q} index={idx} isLast={idx === questionCount - 1} />
         ))}
       </div>
+
+      <ConfirmDialog
+        open={editWarningOpen}
+        title="Edit active exam?"
+        message="Students taking this exam may see changed questions or time limits. Changing the exam code can also separate existing results from this exam."
+        confirmLabel="Edit anyway"
+        onConfirm={() => {
+          setEditWarningOpen(false);
+          navigate(`/exams/${id}/edit`);
+        }}
+        onCancel={() => setEditWarningOpen(false)}
+      />
     </div>
   );
 }

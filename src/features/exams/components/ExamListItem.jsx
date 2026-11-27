@@ -5,7 +5,6 @@ import styles from './ExamListItem.module.css';
 
 export default function ExamListItem({ exam, onOpen, onEdit, onResults, onDeleteRequest, showDivider }) {
   const status = getExamStatus(exam);
-  const canEdit = status.label !== 'ACTIVE';
 
   const stop = (fn) => (e) => {
     e.stopPropagation();
@@ -43,12 +42,10 @@ export default function ExamListItem({ exam, onOpen, onEdit, onResults, onDelete
         <div className={styles.side}>
           <StatusBadge label={status.label} />
           <div className={styles.actions}>
-            {canEdit && (
-              <button onClick={stop(onEdit)} className={styles.actionBtn}>
-                <Pencil size={12} />
-                Edit
-              </button>
-            )}
+            <button onClick={stop(onEdit)} className={styles.actionBtn}>
+              <Pencil size={12} />
+              Edit
+            </button>
             <button onClick={stop(onResults)} className={styles.actionBtn}>
               <Users size={12} />
               Results

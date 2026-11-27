@@ -8,6 +8,7 @@ import Eyebrow from '../../components/ui/Eyebrow';
 import EmptyState from '../../components/ui/EmptyState';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import ExamListItem from './components/ExamListItem';
+import { getExamStatus } from './lib/examStatus';
 import styles from './ExamsListPage.module.css';
 
 export default function ExamsListPage() {
@@ -17,6 +18,7 @@ export default function ExamsListPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
 
   useEffect(() => {
     if (!user) return;
@@ -86,7 +88,13 @@ export default function ExamsListPage() {
               key={exam.id}
               exam={exam}
               onOpen={() => navigate(`/exams/${exam.id}`)}
-              onEdit={() => navigate(`/exams/${exam.id}/edit`)}
+              onEdit={() => {
+                if (getExamStatus(exam).label === 'ACTIVE') {
+                  setEditTarget(exam);
+                } else {
+                  navigate(`/exams/${exam.id}/edit`);
+                }
+              }}
               onResults={() => navigate(`/exams/${exam.id}/results`)}
               onDeleteRequest={() => setDeleteTarget(exam)}
               showDivider={i < filtered.length - 1}
@@ -102,6 +110,19 @@ export default function ExamsListPage() {
         confirmLabel="Delete"
         onConfirm={() => handleDelete(deleteTarget.id)}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={!!editTarget}
+        title="Edit active exam?"
+        message="Students taking this exam may see changed questions or time limits. Changing the exam code can also separate existing results from this exam."
+        confirmLabel="Edit anyway"
+        onConfirm={() => {
+          const target = editTarget;
+          setEditTarget(null);
+          navigate(`/exams/${target.id}/edit`);
+        }}
+        onCancel={() => setEditTarget(null)}
       />
     </div>
   );
